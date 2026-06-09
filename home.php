@@ -1,6 +1,6 @@
 <?php
 session_start();
-include 'db.php';
+include "db.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
@@ -21,67 +21,145 @@ if (isset($_POST['submit_post'])) {
 }
 
 $posts_query = "SELECT posts.*, users.username FROM posts 
-                JOIN users ON posts.user_id = users.id 
-                ORDER BY posts.id DESC";
+               JOIN users ON posts.user_id = users.id 
+               ORDER BY posts.id DESC";
 $posts_result = mysqli_query($conn, $posts_query);
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
     <title>Home - Mini Social</title>
     <style>
-        body { font-family: Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 0; }
-        .navbar { background: white; padding: 15px 50px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .container { max-width: 500px; margin: 30px auto; padding: 0 10px; }
-        .post-box { background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        textarea { width: 100%; height: 70px; margin-bottom: 10px; border: 1px solid #ddd; padding: 10px; box-sizing: border-box; border-radius: 6px; resize: none; }
-        button { background: #1877f2; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; }
-        button:hover { background: #166fe5; }
-        .post-card { background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        .post-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
-        .delete-link { color: #f02849; text-decoration: none; font-size: 13px; font-weight: bold; border: 1px solid #f02849; padding: 3px 10px; border-radius: 4px; }
-        .delete-link:hover { background: #f02849; color: white; }
-        .edit-link { color: #1877f2; text-decoration: none; font-size: 13px; font-weight: bold; border: 1px solid #1877f2; padding: 3px 10px; border-radius: 4px; margin-right: 5px; }
-        .edit-link:hover { background: #1877f2; color: white; }
-        .nav-link { color: #007bff; text-decoration: none; font-weight: bold; margin-right: 20px; font-size: 15px; }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar {
+            background-color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav-links a {
+            text-decoration: none;
+            margin-right: 15px;
+            font-weight: bold;
+            color: #1877f2;
+        }
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .post-box {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .post-box textarea {
+            width: 95%;
+            height: 60px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            resize: none;
+            font-family: inherit;
+        }
+        .post-box button {
+            background-color: #1877f2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .recent-title {
+            color: #65676b;
+            margin-bottom: 15px;
+        }
+        .post-card {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        .post-card b {
+            color: #1c1e21;
+        }
+        .post-card p {
+            margin-top: 10px;
+            color: #050505;
+        }
+        .post-footer {
+            margin-top: 12px;
+            font-size: 13px;
+            color: gray;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .post-footer a {
+            text-decoration: none;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+        .edit-btn { color: #1877f2; }
+        .delete-btn { color: #f02849; }
     </style>
 </head>
 <body>
 
-<div class="navbar">
-        <h2 style="color: #1877f2; margin:0;">Mini Social</h2>
-        <div>
-            <a href="project.php" class="nav-link" style="text-decoration: none; margin-right: 15px; font-weight: bold;">📋 Project Management</a>
-            <a href="meeting.php" class="nav-link" style="color: #17a2b8; text-decoration: none; margin-right: 15px; font-weight: bold;">📹 Video Conference</a>
-            Welcome, <b><?php echo $username; ?></b> | <a href="logout.php" style="color: #f02849; text-decoration:none; font-weight:bold;">Logout</a>
+    <div class="navbar">
+        <div style="display: flex; align-items: center;">
+            <h2 style="color: #1877f2; margin: 0; margin-right: 20px;">Mini Social</h2>
+            <a href="logout.php" style="color: #f02849; text-decoration: none; font-weight: bold; background: #ffebee; padding: 5px 10px; border-radius: 5px;">Logout</a>
         </div>
-<div class="container">
-    <div class="post-box">
-        <form method="POST">
-            <textarea name="caption" placeholder="What's on your mind, <?php echo $username; ?>?" required></textarea>
-            <button type="submit" name="submit
-        _post">Post</button>
-        </form>
+        <div class="nav-links">
+            <a href="project.php">Project Management</a>
+            <a href="meeting.php">Video Conference</a>
+            <span style="margin-left: 10px;">Welcome, <b><?php echo $username; ?></b></span>
+        </div>
     </div>
 
-    <h3 style="color: #65676b;">Recent Posts</h3>
+    <div class="container">
+        
+        <div class="post-box">
+            <form method="POST">
+                <textarea name="caption" placeholder="What's on your mind, <?php echo $username; ?>?" required></textarea>
+                <button type="submit" name="submit_post">Post</button>
+            </form>
+        </div>
 
-    <?php while($row = mysqli_fetch_assoc($posts_result)) { ?>
-        <div class="post-card">
-            <b style="color: #1c1e21;">@<?php echo $row['username']; ?></b>
-            <p style="margin-top: 10px; color: #050505;"><?php echo nl2br(htmlspecialchars($row['caption'])); ?></p>
-            
-            <div class="post-footer">
-                <small style="color:gray;"><?php echo $row['created_at']; ?></small>
-                <div>
-                    <a href="edit_post.php?id=<?php echo $row['id']; ?>" class="edit-link">Edit</a>
-                    <a href="deletepost.php?id=<?php echo $row['id']; ?>" class="delete-link" onclick="return confirm('Kya aap is post ko mitaana chahte hain?')">Delete</a>
+        <h3 class="recent-title">Recent Posts</h3>
+
+        <?php while($row = mysqli_fetch_assoc($posts_result)) { ?>
+            <div class="post-card">
+                <b>@<?php echo $row['username']; ?></b>
+                <p><?php echo $row['caption']; ?></p>
+                
+                <div class="post-footer">
+                    <span><?php echo $row['created_at'] ?? date("Y-m-d H:i:s"); ?></span>
+                    <div>
+                        <a href="editpost.php?id=<?php echo $row['id']; ?>" class="edit-btn">Edit</a>
+                        <a href="deletepost.php?id=<?php echo $row['id']; ?>" class="delete-btn">Delete</a>
+                    </div>
                 </div>
             </div>
-        </div>
-    <?php } ?>
-</div>
+        <?php } ?>
+
+    </div>
 
 </body>
 </html>
